@@ -58,6 +58,7 @@ const offerView=()=>`<div class="top"><h1>Máy này có sẵn dữ liệu</h1><p
 const acct=()=>me?`<div class="st"><h3>Tài khoản</h3><p>${e(me.email)}</p>${LS.get('vuabat-cho')&&oldData()?'<button data-a="move">Gộp dữ liệu cũ trên máy này vào tài khoản</button>':''}<div class="g2"><button data-a="signout">Đăng xuất</button><button data-a="chpw">Đổi mật khẩu</button></div><button class="t red" data-a="delacc">Xóa tài khoản</button></div>`:cloud.on?`<div class="st"><h3>Tài khoản</h3><p class="s">Bạn đang dùng không có tài khoản.</p><button data-a="login">Đăng nhập hoặc tạo tài khoản</button></div>`:'';
 
 // ---------- Khung ----------
+let back=false; // đang mở hộp thoại cho ngày hôm qua, đóng lại thì về hôm nay
 let tt;function toast(m,undo){const t=$('#toast');t.replaceChildren(Object.assign(document.createElement('span'),{textContent:m}));
   if(undo){const b=Object.assign(document.createElement('button'),{textContent:'Hoàn tác'});b.onclick=()=>{undo();t.classList.remove('on');draw()};t.append(b)}
   ($('#br').open?$('#br'):dlg.open?dlg:document.body).append(t);t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),undo?6000:3500)}
@@ -67,7 +68,7 @@ function draw(){if(!synced)return;const y=scrollY;if(offer){$('#nav').style.disp
   $('#nav').style.display='';drawNav();V.innerHTML=VIEWS[tab]();scrollTo(0,y)}
 function sheet(title,body){sheetFn=()=>sheet(title,body);if(dlg.contains($('#toast')))document.body.append($('#toast'));dlg.innerHTML=`<div class="dh"><h2>${e(title)}</h2><button class="i" data-a="close" aria-label="Đóng">×</button></div><div class="db st">${typeof body==='function'?body():body}</div>`;if(!dlg.open)dlg.showModal();dlg.append($('#toast'))}
 const re=()=>{const y=dlg.scrollTop;sheetFn?.();dlg.scrollTop=y};
-dlg.addEventListener('close',()=>{document.body.append($('#toast'));ctl?.abort();stopPlay();sheetFn=null;draw()});
+dlg.addEventListener('close',()=>{document.body.append($('#toast'));ctl?.abort();stopPlay();sheetFn=null;if(back){back=false;date=dkey()}draw()});
 const inp=(id,l,v='',x='')=>`<label for="${id}">${l}<input id="${id}" value="${e(v)}" autocomplete="off" ${x}></label>`;
 const N='inputmode="decimal"', val=id=>num($('#'+id)?.value);
 const chips=(a,on,act)=>`<div class="chips">${a.map(([k,n])=>`<button data-a="${act}:${k}" aria-pressed="${on(k)}">${e(n)}</button>`).join('')}</div>`;
@@ -91,7 +92,7 @@ function setup(){const p=P()||{def:500,exk:150};
   <label for="exk">Trong đó, đốt nhờ tập: <span id="exko"></span><input type="range" id="exk" min="0" max="400" step="25" value="${p.exk}"></label>
   <div class="sf" id="gout" aria-live="polite"></div>
   <button class="p w" data-a="saveP">Lưu</button>
-  <p class="s mut">Công thức Mifflin–St Jeor, sai số thường khoảng 10%. Nếu bạn đang mang thai, cho con bú, có bệnh nền hoặc từng rối loạn ăn uống, hãy hỏi bác sĩ trước khi cắt calo.</p>${acct()}<div class="st"><h3>Sao lưu</h3><p class="s">${me?'Dữ liệu đã lưu theo tài khoản. Bạn vẫn tải được một bản về máy.':'Dữ liệu chỉ nằm trên máy này. Thỉnh thoảng lưu một bản vào Tệp để phòng mất hoặc đổi máy.'}</p>${P()?'<button data-a="backup">Lưu bản sao</button>':''}<label for="rest">Khôi phục từ bản sao<input type="file" id="rest" accept=".json,application/json"></label></div></div>`}
+  <p class="s mut">Công thức Mifflin–St Jeor, sai số thường khoảng 10%. Nếu bạn đang mang thai, cho con bú, có bệnh nền hoặc từng rối loạn ăn uống, hãy hỏi bác sĩ trước khi cắt calo.</p>${P()?'<div class="st"><h3>Giao diện</h3><div class="g2"><button data-a="look">Đổi theme và font</button><button data-a="guide">Xem hướng dẫn</button></div></div>':''}${acct()}<div class="st"><h3>Sao lưu</h3><p class="s">${me?'Dữ liệu đã lưu theo tài khoản. Bạn vẫn tải được một bản về máy.':'Dữ liệu chỉ nằm trên máy này. Thỉnh thoảng lưu một bản vào Tệp để phòng mất hoặc đổi máy.'}</p>${P()?'<button data-a="backup">Lưu bản sao</button>':''}<label for="rest">Khôi phục từ bản sao<input type="file" id="rest" accept=".json,application/json"></label></div></div>`}
 function readP(){return{sex:$('#sex').value,age:val('age'),cm:val('cm'),kg:val('kg'),goal:val('goal'),def:+$('#def').value,exk:+$('#exk').value}}
 function badP(p){if(!p.sex)return'Chọn giới tính.';if(!(p.age>=18&&p.age<=90))return'Nhập tuổi từ 18 đến 90. App không dành cho người dưới 18.';if(!(p.cm>=130&&p.cm<=210))return'Chiều cao chưa đúng.';if(!(p.kg>=35&&p.kg<=200))return'Cân nặng chưa đúng.';
   const min=Math.ceil(18.5*(p.cm/100)**2*10)/10;if(!(p.goal>=min))return`Mục tiêu nên từ ${dv(min)} kg trở lên (BMI 18,5).`;if(p.goal>p.kg)return'Mục tiêu đang cao hơn cân nặng hiện tại.'}
@@ -101,15 +102,16 @@ function outP(){if(!$('#gout'))return;const p=readP();$('#defo').textContent=p.d
 // ---------- Hôm nay ----------
 function bowl(g,x){const r=g.eat?x.k/g.eat:0,L=2*Math.PI*92,over=x.k>g.eat;
   const leaf=Array.from({length:10},(_,i)=>`<path transform="rotate(${i*36})" d="M0-77c7 5 7 11 0 16c-7-5-7-11 0-16" />`).join('');
-  return`<svg class="bowl" viewBox="-150 -108 300 216" role="img" aria-label="Đã ăn ${f(x.k)} trên ${f(g.eat)} kcal"><ellipse cx="7" cy="10" rx="99" ry="98" fill="#00000024"/><circle r="99" fill="#fff"/><circle r="92" fill="none" stroke="#1d49b8" stroke-width="13" opacity=".28"/><circle r="92" fill="none" stroke="${over?'#c92f1a':'#1d49b8'}" stroke-width="13" stroke-dasharray="${L*Math.min(1,r)} ${L}" transform="rotate(-90)"/><circle r="82" fill="#f4f6fb"/><g fill="#1d49b8" opacity=".55">${leaf}</g><circle r="${55}" fill="#fff"/>
+  return`<svg class="bowl" viewBox="-150 -108 300 216" role="img" aria-label="Đã ăn ${f(x.k)} trên ${f(g.eat)} kcal"><ellipse cx="7" cy="10" rx="99" ry="98" fill="#00000024"/><circle r="99" fill="#fff"/><circle r="92" fill="none" stroke="var(--fill)" stroke-width="13" opacity=".28"/><circle r="92" fill="none" stroke="${over?'#c92f1a':'var(--fill)'}" stroke-width="13" stroke-dasharray="${L*Math.min(1,r)} ${L}" transform="rotate(-90)"/><circle r="82" fill="#f4f6fb"/><g fill="var(--fill)" opacity=".55">${leaf}</g><circle r="${55}" fill="#fff"/>
   <g stroke-linecap="round" stroke-width="5"><path d="M112-92L128 98" stroke="#8a3b1c"/><path d="M125-94L137 96" stroke="#a54a25"/></g>
-  <g text-anchor="middle" fill="#1b2140" font-family="Be Vietnam Pro,system-ui"><text y="-20" font-size="13">${over?'vượt':'còn'}</text><text y="13" font-size="37" font-weight="800" letter-spacing="-1">${f(Math.abs(g.eat-x.k))}</text><text y="32" font-size="13">kcal</text></g></svg>`}
+  <g text-anchor="middle" fill="#1b2140" style="font-family:var(--hf),system-ui"><text y="-20" font-size="13">${over?'vượt':'còn'}</text><text y="13" font-size="37" font-weight="800" letter-spacing="-1">${f(Math.abs(g.eat-x.k))}</text><text y="32" font-size="13">kcal</text></g></svg>`}
 const dname=k=>k===dkey()?'Hôm nay':k===addDay(dkey(),-1)?'Hôm qua':kdate(k).toLocaleDateString('vi-VN',{weekday:'short',day:'numeric',month:'numeric'});
 function vNay(){const p=P(),g=goals(p),d=day(),x=eaten(d),b=burned(p,d,date===dkey()),today=date===dkey(),pl=plan().find(q=>q.date===date);
   const w=workout(p,d.health,date,U.speed),done=Object.entries(d.ex||{}).filter(q=>q[1]);
   return`<div class="top"><div class="row sp"><div class="row" style="gap:2px"><button class="i" data-a="date:-1" aria-label="Ngày trước">‹</button><h2 style="min-width:112px;text-align:center">${dname(date)}</h2><button class="i" data-a="date:1" aria-label="Ngày sau" ${today?'disabled':''}>›</button></div><button data-a="prof">${f(p.kg,1)} kg</button></div>
   ${bowl(g,x)}<div class="fig"><div><b>${f(x.k)}</b><span>ăn / ${f(g.eat)}</span></div><div><b>${f(b.k)}</b><span>${b.src==='band'?'đốt (vòng tay)':'đốt cả ngày, ước tính'}</span></div><div><b>${f(b.k-x.k)}</b><span>${today?'thâm hụt nếu dừng ăn':'thâm hụt'}</span></div><div><b>${f(x.p)} g</b><span>đạm / ${g.protein}</span></div></div></div>
   ${window.claude&&localOnly?'<div class="sec"><p class="sf s">Đang lưu trên trình duyệt này, chưa đồng bộ. Đăng nhập Claude và mở bằng link của app để lưu theo tài khoản.</p></div>':''}
+  ${today?petCard():''}
   <div class="sec"><div class="row sp" style="margin-bottom:12px"><h2>Bữa ăn</h2><button class="p" data-a="log:">Cân và ghi món</button></div>
   ${Object.entries(SLOTS).map(([s,n])=>{const l=Object.entries(d.log||{}).filter(q=>q[1]?.s===s),m=pl?.meals[s]||[];
     return`<div class="meal"><div class="row sp"><h3>${n}</h3><div class="row"><span class="s mut">${l.length?f(sum(l,q=>q[1].k))+' kcal':''}</span><button class="i" data-a="log:${s}" aria-label="Ghi món cho ${n.toLowerCase()}">+</button></div></div>
@@ -267,6 +269,62 @@ Chỉ trả về JSON: {"total":null,"active":null,"steps":null,"sleep":null,"de
   if(r&&hd){let n=0;for(const[k,,a,b]of HF){const v=fin(r[k],a,b);if(v!=null){hd[k]=v;n++}}toast(n?`Đọc được ${n} số. ${/^\d{4}-\d\d-\d\d$/.test(r.date)&&r.date!==date?'Lưu ý: ảnh đề ngày '+r.date.split('-').reverse().join('/')+'.':'Kiểm tra rồi bấm Lưu.'}`:'Không thấy số nào rõ trong ảnh.')}
   if(dlg.open&&hd)re()}
 
+// ---------- Nhân vật và việc hôm nay ----------
+const pk=()=>Look.cur.pet, pname=()=>P()?.petName||Look.PETS[pk()].n;
+function todos(){const t=dkey(),d=day(t),td=d.td||{},h=new Date().getHours(),L=[];
+  const add=(id,n,done,go,from=0)=>L.push({id,n,go,done:!!done,skip:!done&&td[id]==='bo',due:h>=from});
+  const lastKg=Object.keys(D).filter(k=>k.startsWith('day~')&&D[k].kg).sort().at(-1)?.slice(4);
+  if(d.kg||h<12&&(!lastKg||lastKg<=addDay(t,-3)))add('kg','Cân buổi sáng',d.kg,'kg');
+  add('band','Lấy số liệu G Band hôm qua',day(addDay(t,-1)).health,'band');
+  add('plan','Chọn thực đơn hôm nay',plan().some(q=>q.date===t),'plan');
+  for(const[s,n,from]of[['sang','Ghi bữa sáng',6],['trua','Ghi bữa trưa',11],['toi','Ghi bữa tối',17]])add(s,n,Object.values(d.log||{}).some(q=>q?.s===s),s,from);
+  add('tap','Tập bài hôm nay',Object.values(d.ex||{}).some(Boolean),'tap');
+  for(const[id,q]of Object.entries(P()?.todo||{}))if(q&&!(q.once&&q.at&&q.at!==t))L.push({id,n:q.n,mine:1,once:q.once,done:q.once?!!q.at:td[id]===1,due:true});
+  return L}
+const left=L=>L.filter(q=>!q.done&&!q.skip&&q.due);
+const mood=L=>{const h=new Date().getHours();return!left(L).length?'mung':h>=22||h<5?'ngu':'vui'};
+function petSay(L){const h=new Date().getHours(),n=left(L).length,later=L.some(q=>!q.done&&!q.skip&&!q.due);
+  if(!n)return later?'Xong hết việc tới giờ này rồi! Lát nữa mình nhắc tiếp nhé.':'Xong hết rồi! Hôm nay bạn làm tốt lắm.';
+  if(h>=22||h<5)return'Khuya rồi. Việc chưa xong để mai cũng được, ngủ sớm nhé.';
+  return`${h<11?'Chào buổi sáng!':h<14?'Trưa rồi!':h<18?'Chiều rồi!':'Tối rồi!'} Còn ${n} việc, mình làm từng việc một nhé.`}
+const tdRow=(q,full)=>`<div class="row"><button class="td ${q.done||q.skip?'isdone':''}" data-a="${q.mine?'tick':'go'}:${q.id}"><span class="ck ${q.done?'on':q.skip?'no':''}" aria-hidden="true">${q.done?'✓':''}</span><span class="grow">${e(q.n)}${q.skip?' (bỏ qua)':!q.due&&!q.done?' <span class="s mut">lát nữa</span>':''}<span style="position:absolute;clip-path:inset(50%)">${q.done?', đã xong':', chưa xong'}</span></span>${q.mine||q.done?'':'<span aria-hidden="true">›</span>'}</button>${!full||q.done&&!q.mine?'':q.mine?`<button class="t s" style="white-space:nowrap" data-a="tddel:${q.id}">Xóa</button>`:`<button class="t s" style="white-space:nowrap" data-a="tdskip:${q.id}">${q.skip?'Làm lại':'Bỏ qua'}</button>`}</div>`;
+function petCard(){const L=todos(),l=left(L);return`<div class="sec" id="todo"><div class="row" style="gap:14px">${Look.pet(pk(),mood(L),92)}<div class="say"><b>${e(pname())}</b><p>${petSay(L)}</p></div></div>
+  <div style="margin-top:8px">${l.slice(0,3).map(q=>tdRow(q)).join('')}</div><div class="g2" style="margin-top:10px"><button data-a="todo">Cả list (${L.filter(q=>q.done).length}/${L.length} xong)</button><button data-a="help">Cách dùng</button></div></div>`}
+const HELP={
+  nay:['Trang Hôm nay',['Cái bát cho biết hôm nay còn ăn được bao nhiêu kcal.','Ăn xong bấm <b>Cân và ghi món</b>: chọn món rồi nhập số gam trên cân. Ăn ngoài thì chọn chụp ảnh.','Bấm ‹ để xem hoặc ghi bù cho ngày trước.']],
+  an:['Trang Ăn gì',['Chọn đồ đang có trong tủ lạnh, nhập số tiền có thể mua thêm.','Bấm <b>Gợi ý thực đơn</b>. Không thích món nào thì bấm Đổi món.','Bấm vào tên món để xem cách nấu.']],
+  mon:['Trang Món nấu',['Bấm <b>Thêm món vừa nấu</b>, nhập từng nguyên liệu và số gam.','Nấu xong cân cả nồi, trừ cân nặng của nồi.','Từ đó mỗi bữa chỉ cần cân phần bạn ăn, app tự ra calo.']],
+  tap:['Trang Tập',['Bấm <b>Bắt đầu tập</b>, app đếm giờ và chỉ từng động tác.','Thích môn khác thì thêm vào <b>Tập bài của tôi</b>, app tính cần tập bao lâu.','Bấm vào tên động tác để xem cách làm.']],
+  khoe:['Trang Sức khoẻ',['Mỗi sáng lấy số liệu G Band: chụp màn hình rồi nhờ Claude đọc, hoặc tự nhập.','Nhập cân nặng để xem biểu đồ.','Kéo xuống cuối để xem lịch sử từng ngày.']]};
+function todoSheet(){sheet('Việc hôm nay',()=>{const L=todos();return`<div class="row" style="gap:14px">${Look.pet(pk(),mood(L),84)}<div class="say"><b>${e(pname())}</b><p>${petSay(L)}</p></div></div><div>${L.map(q=>tdRow(q,1)).join('')}</div>
+  <h3>Thêm việc của bạn</h3>${inp('tdn','Việc cần nhắc','','maxlength="60" placeholder="uống đủ nước, mua ức gà"')}<div class="g2"><button data-a="tdadd:1">Chỉ một lần</button><button class="p" data-a="tdadd:">Nhắc mỗi ngày</button></div>
+  <div class="g2"><button data-a="help">Cách dùng app</button><button data-a="look">Đổi theme</button></div>`})}
+function helpSheet(){const[h,l]=HELP[tab];sheet('Cách dùng',`<div class="row" style="gap:14px">${Look.pet(pk(),'vui',84)}<div class="say"><b>${h}</b></div></div><ol>${l.map(x=>`<li>${x}</li>`).join('')}</ol><button class="p w" data-a="guide">Dẫn mình đi một vòng cả app</button>`)}
+function lookSheet(){sheet('Chọn giao diện',()=>{const c=Look.cur;return`<h3>Theme</h3><div class="thm">${Object.entries(Look.T).map(([k,t])=>`<button data-a="ui:theme:${k}" aria-pressed="${k===c.theme}"><span class="pic" style="--fill:${t.fill}">${Look.svg(k,1)}${Look.pet(c.pet,'vui',70)}</span><span class="cap">${t.n}<span aria-hidden="true">${k===c.theme?'✓':''}</span></span></button>`).join('')}</div>
+  <h3>Font chữ</h3><div class="chips">${Object.entries(Look.FN).map(([k,x])=>`<button data-a="ui:font:${k}" aria-pressed="${k===c.font}" style='font-family:${x.h};font-weight:600;font-size:17px'>${x.n}</button>`).join('')}</div>
+  <h3>Bạn đồng hành</h3><div class="pets">${Object.entries(Look.PETS).map(([k,x])=>`<button data-a="ui:pet:${k}" aria-pressed="${k===c.pet}">${Look.pet(k,'vui',76)}<span class="s">${x.t}</span></button>`).join('')}</div>
+  ${inp('pn','Đặt tên cho bạn ấy',pname(),'maxlength="16"')}<button class="p w" data-a="lookok">Xong</button>`})}
+
+// Đi một vòng: tô sáng từng nút thật và giải thích
+const TOUR=[['nay','.bowl','Đây là bát của bạn hôm nay. Số ở giữa là lượng kcal còn ăn được, ăn tới đâu viền bát đầy tới đó.'],
+  ['nay','#todo','Mỗi ngày mình nhắc bạn những việc này. Bấm vào một việc là tới đúng chỗ để làm.'],
+  ['nay','[data-a="log:"]','Ăn gì bấm nút này. Món nhà nấu thì nhập số gam trên cân, ăn ngoài thì chụp ảnh nhờ Claude ước lượng.'],
+  ['an','[data-a="mkplan"]','Không biết ăn gì thì vào đây. Chọn đồ trong tủ lạnh, nhập ngân sách rồi bấm nút này.'],
+  ['mon','[data-a="newdish"]','Nấu xong một nồi thì lưu món ở đây một lần. Các bữa sau chỉ cần cân phần ăn.'],
+  ['tap','[data-a="play"]','Bấm để bắt đầu bài tập hôm nay. App đếm giờ và chỉ từng động tác.'],
+  ['khoe','[data-a="band"]','Mỗi sáng đưa số liệu G Band vào đây. Cân nặng và lịch sử nằm ngay bên dưới.'],
+  ['khoe','#pet','Ở trang nào mình cũng đứng đây. Quên cách dùng hay muốn xem việc còn lại thì bấm vào mình nhé.']];
+let ti=-1,toured=false;
+function tourPos(){if(ti<0)return;const el=$(TOUR[ti][1]);if(!el)return endTour();const r=el.getBoundingClientRect(),H=innerHeight,p=8,t=Math.max(4,r.top-p),b=Math.min(H-4,r.bottom+p),x=$('#hole').style,T=$('#tip').style,l=Math.max(4,r.left-p);
+  x.top=t+'px';x.height=b-t+'px';x.left=l+'px';x.width=Math.min(innerWidth-4,r.right+p)-l+'px';
+  const h=$('#tip').offsetHeight;if(H-b>=h+16){T.top=b+12+'px'}else if(t>=h+16){T.top=t-h-12+'px'}else T.top=H-h-12+'px'}
+function tourGo(i){ti=i;if(!TOUR[i])return endTour();const[t,q,m]=TOUR[i],z=i===TOUR.length-1;date=dkey();if(tab!==t){tab=t;draw()}
+  $('#tour').classList.add('on');$('#tip').innerHTML=`<div class="row" style="gap:12px;align-items:start">${Look.pet(pk(),z?'mung':'vui',72)}<p class="grow" aria-live="polite">${m}</p></div><div class="row sp" style="margin-top:10px"><button class="t" data-a="tourend">Bỏ qua</button><span class="s mut">${i+1}/${TOUR.length}</span><button class="p" data-a="tournext">${z?'Xong':'Tiếp'}</button></div>`;
+  $(q)?.scrollIntoView({block:'center'});tourPos();$('#tip .p').focus({preventScroll:true})}
+function endTour(){ti=-1;$('#tour').classList.remove('on');put('profile',{guide:1});tab='nay';draw();scrollTo(0,0);if(!P().theme)lookSheet()}
+function petNow(){const b=$('#pet'),on=synced&&!!P()&&!offer&&tab!=='nay';b.classList.toggle('on',on);if(!on)return;const L=todos(),n=left(L).length;b.innerHTML=Look.pet(pk(),mood(L),58)+(n?`<i>${n}</i>`:'');b.setAttribute('aria-label',`${pname()}: còn ${n} việc hôm nay`)}
+addEventListener('resize',tourPos);addEventListener('keydown',ev=>{if(ti>=0&&ev.key==='Escape')endTour()});
+
 // ---------- Hành động ----------
 const VIEWS={nay:vNay,an:vAn,mon:vMon,tap:vTap,khoe:vKhoe};
 const needBudget=()=>{const b=val('bud');if(b==null){toast('Nhập số tiền có thể mua thêm (0 cũng được).');$('#bud')?.focus();return true}savePan()};
@@ -321,6 +379,18 @@ const A={
   band(){hd={...(day().health||{})};bandSheet()},readband:readBand,
   saveband(){readH();for(const[k,n,a,b]of HF)if(hd[k]!=null&&(hd[k]<a||hd[k]>b))return toast(n+' chưa hợp lý.');if(!HF.some(([k])=>hd[k]!=null))return toast('Chưa có số nào để lưu.');putDay({health:hd});hd=null;dlg.close()},
   savekg(){const k=val('kgn');if(!(k>=35&&k<=200))return toast('Nhập cân nặng bằng kg.');putDay({kg:k});const last=Object.keys(D).filter(i=>i.startsWith('day~')&&D[i].kg).sort().at(-1);if(last==='day~'+date)put('profile',{kg:k});toast('Đã lưu cân nặng');draw()}};
+Object.assign(A,{
+  todo:todoSheet,help:helpSheet,look:lookSheet,guide(){if(dlg.open)dlg.close();setTimeout(()=>tourGo(0),60)},tournext(){tourGo(ti+1)},tourend:endTour,
+  ui(k,v){const n=$('#pn')?.value.trim(),same=n===pname();if(!put('profile',{[k]:v,...(n&&!same?{petName:n}:{})}))return;Look.apply(P());re()},
+  lookok(){const n=$('#pn').value.trim();if(n&&n!==pname())put('profile',{petName:n.slice(0,16)});if(!P().theme)put('profile',{theme:Look.cur.theme});dlg.close()},
+  go(id){if(dlg.open)dlg.close();setTimeout(()=>{date=dkey();
+    if(id==='kg'){tab='khoe';draw();$('#kgn').scrollIntoView({block:'center'});$('#kgn').focus()}
+    else if(id==='band'){date=addDay(dkey(),-1);back=true;A.band()}
+    else if(id==='plan')A.tab('an');else if(id==='tap')A.tab('tap');else A.log(id)},60)},
+  tick(id){const q=P().todo?.[id];if(!q)return;const t=dkey();if(q.once)put('profile',{todo:{[id]:{at:q.at?null:t}}});else putDay({td:{[id]:day(t).td?.[id]===1?null:1}},t);dlg.open?re():draw()},
+  tdskip(id){const t=dkey();putDay({td:{[id]:day(t).td?.[id]==='bo'?null:'bo'}},t);re()},
+  tddel(id){const q=P().todo[id];put('profile',{todo:{[id]:null}});re();toast('Đã xóa '+q.n,()=>{put('profile',{todo:{[id]:q}});if(dlg.open)re()})},
+  tdadd(once){const n=$('#tdn').value.trim().slice(0,60);if(!n)return toast('Nhập việc cần nhắc nhé.');if(put('profile',{todo:{['v'+uid()]:{n,...(once?{once:1}:{})}}})){re();toast(once?'Đã thêm việc':'Đã thêm, mình sẽ nhắc mỗi ngày')}}});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const[a,...r]=b.dataset.a.split(':');A[a]?.(...r)});
 document.addEventListener('input',ev=>{const t=ev.target;
   if(['sex','age','cm','kg','goal','def','exk'].includes(t.id))outP();
@@ -335,11 +405,16 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.fg)put('pantry',{k:'pan',items:{[t.dataset.fg]:num(t.value)||true}});
   if(t.dataset.mm){mine[t.dataset.mm].min=num(t.value);draw()}
   if(t.id==='sport'){if(t.value==='new')$('#newsp').hidden=false;else if(t.value){const[m,n]=t.value.split('|');mine.push({n,met:+m});draw()}}});
-const d0=draw;draw=function(){if(P()?.speed)U.speed=P().speed;d0();outP()};
+const d0=draw;draw=function(){if(P()?.speed)U.speed=P().speed;const p=P(),c=Look.cur;if(p&&['theme','font','pet'].some(k=>p[k]&&p[k]!==c[k]))Look.apply({...c,...p});d0();outP();petNow();tourPos();
+  if(synced&&p&&!p.guide&&!offer&&!toured){toured=true;setTimeout(()=>{if(!dlg.open&&P())tourGo(0)},600)}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(pl)tick();else live()}});
 const H=window.claude?.hot;H?.snapshot?.(()=>{if(dd&&dlg.open)readD();return{tab,date,mine,dd:dlg.open?dd:null}});
 const start=s=>{if(s?.tab){tab=s.tab;date=s.date||date;mine=s.mine||[]}boot().then(()=>{if(s?.dd){const w=setInterval(()=>{if(synced&&P()){clearInterval(w);dd=s.dd;dishSheet()}},300)}})};
 H?.ready?H.ready(start):start(H?.data);
 navigator.storage?.persist?.().catch(()=>{});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Tự lấy bản mới: hỏi máy chủ mỗi lần mở lại app, có bản mới thì tải lại khi bạn không gõ dở
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=!!sw.controller;let fresh=false,asked=0;
+  const swap=()=>{if(fresh&&!dlg.open&&!$('#br').open&&!pl&&ti<0&&!document.activeElement?.matches('input,textarea,select')){fresh=false;location.reload()}};
+  sw.addEventListener('controllerchange',()=>{if(had){fresh=true;swap()}});setInterval(swap,4000);
+  sw.register('sw.js',{updateViaCache:'none'}).then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-asked>6e4){asked=Date.now();g.update().catch(()=>{})}})).catch(()=>{})}
 }
