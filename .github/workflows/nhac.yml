@@ -1,0 +1,26 @@
+name: Nhắc việc
+on:
+  schedule: # giờ UTC, Việt Nam là +7
+    - cron: '15 0 * * *'
+    - cron: '45 4 * * *'
+    - cron: '45 10 * * *'
+    - cron: '45 13 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  gui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node gui-nhac.mjs
+        env:
+          KHOA_THONG_BAO: ${{ secrets.KHOA_THONG_BAO }}
+          CRON: ${{ github.event.schedule }}
+      # GitHub tự tắt lịch nếu kho không có thay đổi trong 60 ngày; bật lại để tính từ đầu
+      - if: always()
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/nhac.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
