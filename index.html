@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Vừa Bát</title>
+<meta name="description" content="Sổ giảm cân món Việt: thực đơn, cân món tính calo, bài tập.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vừa Bát">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="theme-color" content="#ffc52e">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#1b2140;--mut:#5a5f78;--top:#ffc52e;--soft:#fff3cf;--line:#e4e2da;--blue:#1d49b8;--fill:#1d49b8;--red:#c92f1a;--glass:#ffffff8c;--edge:#c08a00}
+@media(prefers-color-scheme:dark){:root{--bg:#15161c;--ink:#f3efe2;--mut:#aeb0bf;--top:#4a3500;--soft:#262318;--line:#363844;--blue:#8fb0ff;--fill:#2f5bd0;--red:#ff8a70;--glass:#0000004d;--edge:#a97d10}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul,ol{margin:0}h1{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em}h2{font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.01em}h3{font-size:16px;font-weight:600;line-height:1.35}
+#v{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.top{background:var(--top);padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,calc(50vw - 340px)) 22px;overflow:hidden}
+.sec{padding:24px max(16px,calc(50vw - 340px)) 0}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}.grow{flex:1}
+.mut{color:var(--mut)}small,.s{font-size:14px;line-height:1.45}.b{font-weight:600}.red{color:var(--red)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:var(--soft);font-weight:600}
+button.p{background:var(--fill);color:#fff}button.t{background:none;padding:8px;color:var(--blue)}button.i{width:44px;padding:0;flex:none;font-size:22px;line-height:1}
+button.w{width:100%}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--bg);font-size:16px}
+textarea{min-height:92px;resize:vertical}label{display:block;font-size:14px;font-weight:600}label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}.st{display:grid;gap:14px}.st>*{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:22px;padding:6px 14px;font-weight:500;font-size:15px;background:none;border:1.5px solid var(--line)}
+.chips button[aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:#fff}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}
+.top button{background:var(--glass)}.top button.p{background:var(--fill)}
+.fig{display:flex;justify-content:space-between;gap:8px;margin-top:4px}.fig div{flex:1;text-align:center}.fig b{display:block;font-size:22px;font-weight:800;line-height:1.2}.fig span{font-size:13px}
+.bowl{display:block;width:min(100%,370px);margin:2px auto 6px;overflow:visible}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:120px;background:none;padding:4px 0;font-size:13px;font-weight:500;color:var(--mut);display:grid;justify-items:center;gap:1px;min-height:52px}
+nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}nav [aria-current]{color:var(--blue);font-weight:600}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:94%;background:var(--bg);color:var(--ink);border-radius:22px 22px 0 0;overflow:auto}
+dialog::backdrop{background:#0b0d1a99}.dh{position:sticky;top:0;background:var(--bg);z-index:2;padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.db{padding:6px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;background:var(--ink);color:var(--bg);border:0;border-radius:14px;padding:6px 8px 6px 16px;align-items:center;justify-content:space-between;gap:8px;font-size:15px;min-height:48px;display:none;z-index:50}#toast.on{display:flex}#toast button{background:none;color:inherit;text-decoration:underline}
+.meal{border-top:2px solid var(--ink);padding:10px 0 14px}.dish{width:100%;text-align:left;background:none;border-radius:0;padding:8px 0;font-weight:400;display:block}
+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--blue)}
+.sf{background:var(--soft);border-radius:16px;padding:14px 16px}
+svg.fg{display:block;width:100%;stroke:var(--ink);fill:none;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}svg.fg .far{opacity:.38}svg.fg .pr{stroke:var(--blue);stroke-width:3}svg.fg circle{fill:var(--ink);stroke:none}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:130px;align-items:end}.bars>div{display:flex;gap:2px;align-items:end;height:100%}.bars i{flex:1;border-radius:4px 4px 0 0;min-height:2px;background:var(--fill)}.bars i+i{background:var(--top);outline:1px solid var(--edge);outline-offset:-1px}
+.x7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:13px;color:var(--mut)}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+input[type=range]{padding:0;border:0;accent-color:var(--fill);min-height:44px}
+ol{padding-left:22px}li+li{margin-top:6px}
+.big{font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:u .22s ease-out}@keyframes u{from{transform:translateY(40px);opacity:0}}}
+</style></head>
+<body>
+<main id="v"><div class="top"><h1>Vừa Bát</h1><p>Đang mở sổ của bạn…</p></div></main>
+<nav id="nav" aria-label="Mục chính"></nav>
+<dialog id="dlg"></dialog>
+<dialog id="br"></dialog>
+<div id="toast" role="status"></div>
+<script src="data.js"></script><script src="core.js"></script><script src="cloud.js"></script><script src="app.js"></script>
+</body></html>
