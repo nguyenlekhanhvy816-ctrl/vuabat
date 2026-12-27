@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vừa Bát">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="theme-color" content="#ffc52e">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&family=Nunito:wght@400;600;800&family=Mali:wght@400;600;700&family=Quicksand:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&family=Nunito:wght@400;600;800&family=Mali:wght@400;600;700&family=Quicksand:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--ink:#1b2140;--mut:#5a5f78;--top:#ffc52e;--soft:#fff3cf;--line:#e4e2da;--blue:#1d49b8;--fill:#1d49b8;--red:#c92f1a;--glass:#ffffff8c;--edge:#c08a00}
 @media(prefers-color-scheme:dark){:root{--bg:#15161c;--ink:#f3efe2;--mut:#aeb0bf;--top:#4a3500;--soft:#262318;--line:#363844;--blue:#8fb0ff;--fill:#2f5bd0;--red:#ff8a70;--glass:#0000004d;--edge:#a97d10}}
@@ -58,7 +58,18 @@ ol{padding-left:22px}li+li{margin-top:6px}
 .pets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pets button{display:grid;justify-items:center;padding:10px 4px;background:none;border:2px solid var(--line)}.pets button[aria-pressed=true]{border:4px solid var(--fill)}
 #tour{position:fixed;inset:0;z-index:60;display:none}#tour.on{display:block}#hole{position:absolute;border-radius:22px;box-shadow:0 0 0 9999px #0b0d1ac7;outline:3px solid #fff}#tip{position:absolute;left:12px;right:12px;max-width:460px;margin:auto;background:var(--bg);border-radius:24px;padding:14px 16px}
 @media(prefers-reduced-motion:no-preference){.pet .bob{animation:bob 2.6s ease-in-out infinite;transform-origin:60px 112px}.pet.mung .bob{animation-duration:.9s}.pet .eye{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}@keyframes bob{50%{transform:scale(1.03,.96)}}@keyframes blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}dialog[open]{animation:u .22s ease-out}@keyframes u{from{transform:translateY(40px);opacity:0}}}
-</style><script src="pet.js"></script></head>
+</style><script>
+// Viết kiểu cũ để máy nào cũng chạy được: báo lỗi thay vì đứng im
+(function(){var err='';
+function show(){var v=document.getElementById('v');if(!v||v.textContent.indexOf('Đang mở sổ')<0)return;
+var ua=navigator.userAgent,m=ua.match(/(iPhone OS|CPU OS|Android) [0-9_.]+/)||ua.match(/(Chrome|Firefox|Version)\/[0-9.]+/);
+v.innerHTML='<div class="top"><h1>Chưa mở được</h1><p></p></div><div class="sec st"><p class="s mut"></p><button class="p w" onclick="location.reload()">Thử lại</button></div>';
+var p=v.getElementsByTagName('p');
+p[0].textContent=err?'Trình duyệt trên máy này có thể đã quá cũ. Hãy cập nhật máy, hoặc mở link bằng Safari hay Chrome bản mới.':'Mạng đang quá chậm hoặc chặn kết nối. Thử đổi giữa Wi-Fi và 4G, hoặc mở link bằng Safari hay Chrome.';
+p[1].textContent='Máy: '+(m?m[0]:'không rõ')+(err?' · Lỗi: '+err:'')}
+window.addEventListener('error',function(e){if(e.message){err=err||String(e.message).slice(0,120);setTimeout(show,1500)}});
+setTimeout(show,15000)})();
+</script><script src="pet.js"></script></head>
 <body>
 <main id="v"><div class="top"><h1>Vừa Bát</h1><p>Đang mở sổ của bạn…</p></div></main>
 <button id="pet" data-a="todo"></button><div id="tour" role="dialog" aria-modal="true" aria-label="Hướng dẫn"><div id="hole"></div><div id="tip"></div></div>
