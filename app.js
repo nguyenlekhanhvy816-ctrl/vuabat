@@ -272,7 +272,7 @@ Chỉ trả về JSON: {"total":null,"active":null,"steps":null,"sleep":null,"de
 // ---------- Nhân vật và việc hôm nay ----------
 const pk=()=>Look.cur.pet, pname=()=>P()?.petName||Look.PETS[pk()].n;
 function todos(){const t=dkey(),d=day(t),td=d.td||{},h=new Date().getHours(),L=[];
-  const add=(id,n,done,go,from=0)=>L.push({id,n,go,done:!!done,skip:!done&&td[id]==='bo',due:h>=from});
+  const add=(id,n,done,go,from=0)=>L.push({id,n,go,done:!!done,skip:!done&&td[id]==='bo',due:h>=from,from});
   const lastKg=Object.keys(D).filter(k=>k.startsWith('day~')&&D[k].kg).sort().at(-1)?.slice(4);
   if(d.kg||h<12&&(!lastKg||lastKg<=addDay(t,-3)))add('kg','Cân buổi sáng',d.kg,'kg');
   add('band','Lấy số liệu G Band hôm qua',day(addDay(t,-1)).health,'band');
@@ -289,7 +289,7 @@ function petSay(L){const h=new Date().getHours(),n=left(L).length,later=L.some(q
   return`${h<11?'Chào buổi sáng!':h<14?'Trưa rồi!':h<18?'Chiều rồi!':'Tối rồi!'} Còn ${n} việc, mình làm từng việc một nhé.`}
 const tdRow=(q,full)=>`<div class="row"><button class="td ${q.done||q.skip?'isdone':''}" data-a="${q.mine?'tick':'go'}:${q.id}"><span class="ck ${q.done?'on':q.skip?'no':''}" aria-hidden="true">${q.done?'✓':''}</span><span class="grow">${e(q.n)}${q.skip?' (bỏ qua)':!q.due&&!q.done?' <span class="s mut">lát nữa</span>':''}<span style="position:absolute;clip-path:inset(50%)">${q.done?', đã xong':', chưa xong'}</span></span>${q.mine||q.done?'':'<span aria-hidden="true">›</span>'}</button>${!full||q.done&&!q.mine?'':q.mine?`<button class="t s" style="white-space:nowrap" data-a="tddel:${q.id}">Xóa</button>`:`<button class="t s" style="white-space:nowrap" data-a="tdskip:${q.id}">${q.skip?'Làm lại':'Bỏ qua'}</button>`}</div>`;
 function petCard(){const L=todos(),l=left(L);return`<div class="sec" id="todo"><div class="row" style="gap:14px">${Look.pet(pk(),mood(L),92)}<div class="say"><b>${e(pname())}</b><p>${petSay(L)}</p></div></div>
-  <div style="margin-top:8px">${l.slice(0,3).map(q=>tdRow(q)).join('')}</div><div class="g2" style="margin-top:10px"><button data-a="todo">Cả list (${L.filter(q=>q.done).length}/${L.length} xong)</button><button data-a="help">Cách dùng</button></div></div>`}
+  <div style="margin-top:8px">${l.slice(0,3).map(q=>tdRow(q)).join('')}</div><div class="g2" style="margin-top:10px"><button data-a="todo">Cả list (${L.filter(q=>q.done).length}/${L.length} xong)</button><button data-a="help">Cách dùng</button></div>${Push.on()?'':'<button class="w" style="margin-top:10px" data-a="nhac">Nhắc mình cả khi không mở app</button>'}</div>`}
 const HELP={
   nay:['Trang Hôm nay',['Cái bát cho biết hôm nay còn ăn được bao nhiêu kcal.','Ăn xong bấm <b>Cân và ghi món</b>: chọn món rồi nhập số gam trên cân. Ăn ngoài thì chọn chụp ảnh.','Bấm ‹ để xem hoặc ghi bù cho ngày trước.']],
   an:['Trang Ăn gì',['Chọn đồ đang có trong tủ lạnh, nhập số tiền có thể mua thêm.','Bấm <b>Gợi ý thực đơn</b>. Không thích món nào thì bấm Đổi món.','Bấm vào tên món để xem cách nấu.']],
@@ -298,7 +298,12 @@ const HELP={
   khoe:['Trang Sức khoẻ',['Mỗi sáng lấy số liệu G Band: chụp màn hình rồi nhờ Claude đọc, hoặc tự nhập.','Nhập cân nặng để xem biểu đồ.','Kéo xuống cuối để xem lịch sử từng ngày.']]};
 function todoSheet(){sheet('Việc hôm nay',()=>{const L=todos();return`<div class="row" style="gap:14px">${Look.pet(pk(),mood(L),84)}<div class="say"><b>${e(pname())}</b><p>${petSay(L)}</p></div></div><div>${L.map(q=>tdRow(q,1)).join('')}</div>
   <h3>Thêm việc của bạn</h3>${inp('tdn','Việc cần nhắc','','maxlength="60" placeholder="uống đủ nước, mua ức gà"')}<div class="g2"><button data-a="tdadd:1">Chỉ một lần</button><button class="p" data-a="tdadd:">Nhắc mỗi ngày</button></div>
-  <div class="g2"><button data-a="help">Cách dùng app</button><button data-a="look">Đổi theme</button></div>`})}
+  <div class="g2"><button data-a="help">Cách dùng app</button><button data-a="look">Đổi theme</button></div><button class="w" data-a="nhac">${Push.on()?'Đổi giờ nhắc':'Nhắc mình cả khi không mở app'}</button>`})}
+let ns=null,nb=false;
+function nhacSheet(){ns??=[...Push.slots()];const on=Push.on(),web=!Push.can(),den=!web&&Notification.permission==='denied';sheet('Thông báo nhắc việc',()=>`<div class="row" style="gap:14px">${Look.pet(pk(),'vui',84)}<div class="say"><p>${on?'Mình đang nhắc trên máy này.':'Tới giờ mình sẽ gửi thông báo ra màn hình khóa.'}</p></div></div>
+  ${!me?'<p>Phần này cần có tài khoản. Đăng nhập rồi quay lại đây nhé.</p><button class="p w" data-a="login">Đăng nhập hoặc tạo tài khoản</button>':web?`<p>${Push.ios()?'iPhone chỉ cho thông báo khi mở app từ <b>biểu tượng trên màn hình chính</b> và máy chạy iOS 16.4 trở lên.</p><ol><li>Mở link bằng Safari.</li><li>Bấm Chia sẻ, chọn Thêm vào MH chính.</li><li>Mở app từ biểu tượng rồi vào lại đây.</li></ol>':'Trình duyệt này không hỗ trợ thông báo.</p>'}`:den?'<p>Thông báo của app đang bị tắt. Vào <b>Cài đặt → Thông báo → Vừa Bát</b>, bật <b>Cho phép thông báo</b>, rồi mở lại app.</p>':
+  `<h3>Nhắc vào lúc nào?</h3>${chips(Object.entries(Push.SLOT).map(([k,[n,t]])=>[k,n+' '+t]),k=>ns.includes(k),'nhacs')}<p class="s mut">Giờ Việt Nam, có thể trễ 5 đến 30 phút, thỉnh thoảng lâu hơn.</p><button class="p w" data-a="nhacon" ${nb?'disabled':''}>${nb?'Đang lưu…':on?'Lưu giờ nhắc':'Bật thông báo'}</button>${on?'<button class="w" data-a="nhacoff">Tắt trên máy này</button>':'<p class="s">iPhone sẽ hỏi, bạn chọn <b>Cho phép</b>.</p>'}`}`)}
+const pushNote=()=>{if(Push.on()&&P())Push.note({t:dkey(),p:pname(),l:todos().filter(q=>!q.done&&!q.skip).map(q=>({n:q.n,f:q.from||0}))})};
 function helpSheet(){const[h,l]=HELP[tab];sheet('Cách dùng',`<div class="row" style="gap:14px">${Look.pet(pk(),'vui',84)}<div class="say"><b>${h}</b></div></div><ol>${l.map(x=>`<li>${x}</li>`).join('')}</ol><button class="p w" data-a="guide">Dẫn mình đi một vòng cả app</button>`)}
 function lookSheet(){sheet('Chọn giao diện',()=>{const c=Look.cur;return`<h3>Theme</h3><div class="thm">${Object.entries(Look.T).map(([k,t])=>`<button data-a="ui:theme:${k}" aria-pressed="${k===c.theme}"><span class="pic" style="--fill:${t.fill}">${Look.svg(k,1)}${Look.pet(c.pet,'vui',70)}</span><span class="cap">${t.n}<span aria-hidden="true">${k===c.theme?'✓':''}</span></span></button>`).join('')}</div>
   <h3>Font chữ</h3><div class="chips">${Object.entries(Look.FN).map(([k,x])=>`<button data-a="ui:font:${k}" aria-pressed="${k===c.font}" style='font-family:${x.h};font-weight:600;font-size:17px'>${x.n}</button>`).join('')}</div>
@@ -336,10 +341,10 @@ const A={
   auth(m){authMode=m;authView()},guest(){LS.set('vuabat-guest','1');location.reload()},login(){LS.del('vuabat-guest');location.reload()},
   async move(){const o=oldData();if(!o)return;try{const up={};for(const k in o)if(!D[k])up[k]=o[k];else if(k.startsWith('day~'))up[k]=merge(o[k],D[k]);const p=cloud.saveAll(up);if(dlg.open)dlg.close();offer=null;Object.assign(D,up);draw();await p;LS.set('vuabat-truoc',JSON.stringify(o));LS.del('vuabat');LS.del('vuabat-cho');toast('Đã chuyển dữ liệu vào tài khoản')}catch{toast('Chưa chuyển hết được. Dữ liệu cũ vẫn còn trên máy, thử lại sau nhé.')}},
   nomove(){offer=null;LS.set('vuabat-cho','1');draw()},
-  async signout(){toast('Đang lưu nốt rồi đăng xuất…');if(!await cloud.out())toast('Còn thay đổi chưa gửi lên. Có mạng rồi hãy đăng xuất.');else location.reload()},
+  async signout(){toast('Đang lưu nốt rồi đăng xuất…');if(Push.on())await Push.disable().catch(()=>{});if(!await cloud.out())toast('Còn thay đổi chưa gửi lên. Có mạng rồi hãy đăng xuất.');else location.reload()},
   async chpw(){try{await cloud.reset(me.email);toast('Đã gửi link đổi mật khẩu tới email của bạn.')}catch(x){toast(authErr(x))}},
   delacc(){sheet('Xóa tài khoản?',()=>`<p>Toàn bộ lịch sử của <b>${e(me.email)}</b> sẽ bị xóa khỏi máy chủ và không lấy lại được. Muốn giữ thì lưu bản sao trước.</p><label for="dpw">Nhập mật khẩu để xác nhận<input id="dpw" type="password" autocomplete="current-password"></label><button class="w red" data-a="delyes">Xóa vĩnh viễn</button><button class="p w" data-a="close">Giữ lại</button>`)},
-  async delyes(){try{await cloud.erase($('#dpw').value);location.reload()}catch(x){toast(authErr(x))}},
+  async delyes(){try{await cloud.erase($('#dpw').value);LS.del('vuabat-nhac');location.reload()}catch(x){toast(authErr(x))}},
   open(k){tab='nay';date=k;draw();scrollTo(0,0)},more(){hist+=30;draw()},
   brno(){brDone?.(null)},async brcopy(){try{await navigator.clipboard.writeText(brText);toast('Đã chép. Giờ mở Claude và dán vào.')}catch{const t=$('#brt');t.value=brText;t.select();toast('Tự chép đoạn trong ô rồi xóa đi nhé.')}},
   bruse(){const s=$('#brt').value,i=s.indexOf('{'),j=s.lastIndexOf('}');let v;try{v=JSON.parse(s.slice(i,j+1).replace(/[\u201c\u201d]/g,'"'))}catch{return toast('Chưa đọc được. Chép trọn câu trả lời của Claude rồi dán lại nhé.')}brDone?.(v)},
@@ -380,6 +385,9 @@ const A={
   saveband(){readH();for(const[k,n,a,b]of HF)if(hd[k]!=null&&(hd[k]<a||hd[k]>b))return toast(n+' chưa hợp lý.');if(!HF.some(([k])=>hd[k]!=null))return toast('Chưa có số nào để lưu.');putDay({health:hd});hd=null;dlg.close()},
   savekg(){const k=val('kgn');if(!(k>=35&&k<=200))return toast('Nhập cân nặng bằng kg.');putDay({kg:k});const last=Object.keys(D).filter(i=>i.startsWith('day~')&&D[i].kg).sort().at(-1);if(last==='day~'+date)put('profile',{kg:k});toast('Đã lưu cân nặng');draw()}};
 Object.assign(A,{
+  nhac(){ns=null;nhacSheet()},nhacs(k){ns=ns.includes(k)?ns.filter(x=>x!==k):[...ns,k];re()},
+  async nhacon(){if(!ns.length)return toast('Chọn ít nhất một giờ nhé.');const was=Push.on();nb=true;const job=Push.enable(ns);re();try{await job;pushNote();if(!was)Push.test().catch(()=>{});toast(was?'Đã lưu giờ nhắc':'Đã bật thông báo')}catch(x){toast(x.message==='denied'?'Bạn chưa cho phép thông báo.':'Chưa bật được. Kiểm tra mạng rồi thử lại nhé.')}nb=false;if($('[data-a=nhacon]'))nhacSheet()},
+  async nhacoff(){try{await Push.disable();toast('Đã tắt thông báo trên máy này')}catch{toast('Chưa tắt hẳn được. Kiểm tra mạng rồi thử lại nhé.')}ns=null;nhacSheet()},
   todo:todoSheet,help:helpSheet,look:lookSheet,guide(){if(dlg.open)dlg.close();setTimeout(()=>tourGo(0),60)},tournext(){tourGo(ti+1)},tourend:endTour,
   ui(k,v){const n=$('#pn')?.value.trim(),same=n===pname();if(!put('profile',{[k]:v,...(n&&!same?{petName:n}:{})}))return;Look.apply(P());re()},
   lookok(){const n=$('#pn').value.trim();if(n&&n!==pname())put('profile',{petName:n.slice(0,16)});if(!P().theme)put('profile',{theme:Look.cur.theme});dlg.close()},
@@ -405,7 +413,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.fg)put('pantry',{k:'pan',items:{[t.dataset.fg]:num(t.value)||true}});
   if(t.dataset.mm){mine[t.dataset.mm].min=num(t.value);draw()}
   if(t.id==='sport'){if(t.value==='new')$('#newsp').hidden=false;else if(t.value){const[m,n]=t.value.split('|');mine.push({n,met:+m});draw()}}});
-const d0=draw;draw=function(){if(P()?.speed)U.speed=P().speed;const p=P(),c=Look.cur;if(p&&['theme','font','pet'].some(k=>p[k]&&p[k]!==c[k]))Look.apply({...c,...p});d0();outP();petNow();tourPos();
+let synced1=false;const d0=draw;draw=function(){if(P()?.speed)U.speed=P().speed;const p=P(),c=Look.cur;if(p&&['theme','font','pet'].some(k=>p[k]&&p[k]!==c[k]))Look.apply({...c,...p});d0();outP();petNow();tourPos();if(synced&&p){pushNote();if(me&&!synced1){synced1=true;Push.sync().catch(()=>{})}}
   if(synced&&p&&!p.guide&&!offer&&!toured){toured=true;setTimeout(()=>{if(!dlg.open&&P())tourGo(0)},600)}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(pl)tick();else live()}});
 const H=window.claude?.hot;H?.snapshot?.(()=>{if(dd&&dlg.open)readD();return{tab,date,mine,dd:dlg.open?dd:null}});
